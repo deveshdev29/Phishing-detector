@@ -1,0 +1,5 @@
+flask>=3.0
+scikit-learn>=1.4
+numpy
+joblib
+matplotlib   # only for the results chart

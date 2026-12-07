@@ -1,0 +1,214 @@
+{
+  "test_same_source_A": {
+    "1. Keyword rule filter": {
+      "precision": 0.5442622950819672,
+      "recall": 0.8853333333333333,
+      "f1": 0.6741116751269035,
+      "fpr": 0.7413333333333333,
+      "auc": null,
+      "fp": 278,
+      "fn": 43
+    },
+    "2. TF-IDF + Logistic Regression (text only)": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "auc": 1.0,
+      "fp": 0,
+      "fn": 0
+    },
+    "3. Random Forest on links + sender (no text)": {
+      "precision": 0.9563953488372093,
+      "recall": 0.8773333333333333,
+      "f1": 0.9151599443671766,
+      "fpr": 0.04,
+      "auc": 0.9835164444444444,
+      "fp": 15,
+      "fn": 46
+    },
+    "4. Our text model alone": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "auc": 1.0,
+      "fp": 0,
+      "fn": 0
+    },
+    "5. Our link model alone": {
+      "precision": 0.9539877300613497,
+      "recall": 0.8293333333333334,
+      "f1": 0.8873038516405135,
+      "fpr": 0.04,
+      "auc": 0.9775217777777777,
+      "fp": 15,
+      "fn": 64
+    },
+    "6. Our sender model alone": {
+      "precision": 1.0,
+      "recall": 0.7013333333333334,
+      "f1": 0.8244514106583072,
+      "fpr": 0.0,
+      "auc": 0.8698773333333333,
+      "fp": 0,
+      "fn": 112
+    },
+    "7. OUR FUSION (text + link + sender)": {
+      "precision": 1.0,
+      "recall": 0.872,
+      "f1": 0.9316239316239316,
+      "fpr": 0.0,
+      "auc": 0.9951644444444443,
+      "fp": 0,
+      "fn": 48
+    },
+    "7b. Fusion tuned on same-source validation (rejected)": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "auc": 1.0,
+      "fp": 0,
+      "fn": 0
+    },
+    "three_way": {
+      "legit": {
+        "Safe": 360,
+        "Suspicious": 15,
+        "Phishing": 0
+      },
+      "phishing": {
+        "Safe": 0,
+        "Suspicious": 48,
+        "Phishing": 327
+      }
+    },
+    "recall_by_style": {
+      "classic": 0.8770053475935828,
+      "ai": 0.8670212765957447
+    },
+    "rule_recall_by_style": {
+      "classic": 0.9893048128342246,
+      "ai": 0.7819148936170213
+    },
+    "n": 750
+  },
+  "test_new_source_B": {
+    "1. Keyword rule filter": {
+      "precision": 0.5885350318471337,
+      "recall": 0.616,
+      "f1": 0.6019543973941368,
+      "fpr": 0.43066666666666664,
+      "auc": null,
+      "fp": 323,
+      "fn": 288
+    },
+    "2. TF-IDF + Logistic Regression (text only)": {
+      "precision": 0.7936210131332082,
+      "recall": 0.564,
+      "f1": 0.6593920498830865,
+      "fpr": 0.14666666666666667,
+      "auc": 0.8302257777777777,
+      "fp": 110,
+      "fn": 327
+    },
+    "3. Random Forest on links + sender (no text)": {
+      "precision": 0.9808541973490427,
+      "recall": 0.888,
+      "f1": 0.9321203638908327,
+      "fpr": 0.017333333333333333,
+      "auc": 0.9881306666666667,
+      "fp": 13,
+      "fn": 84
+    },
+    "4. Our text model alone": {
+      "precision": 0.8311306901615272,
+      "recall": 0.7546666666666667,
+      "f1": 0.7910552061495457,
+      "fpr": 0.15333333333333332,
+      "auc": 0.8610417777777778,
+      "fp": 115,
+      "fn": 184
+    },
+    "5. Our link model alone": {
+      "precision": 0.9841017488076311,
+      "recall": 0.8253333333333334,
+      "f1": 0.8977519941986947,
+      "fpr": 0.013333333333333334,
+      "auc": 0.9815786666666666,
+      "fp": 10,
+      "fn": 131
+    },
+    "6. Our sender model alone": {
+      "precision": 1.0,
+      "recall": 0.7053333333333334,
+      "f1": 0.8272087568412823,
+      "fpr": 0.0,
+      "auc": 0.8761013333333333,
+      "fp": 0,
+      "fn": 221
+    },
+    "7. OUR FUSION (text + link + sender)": {
+      "precision": 0.9866468842729971,
+      "recall": 0.8866666666666667,
+      "f1": 0.9339887640449438,
+      "fpr": 0.012,
+      "auc": 0.9905475555555556,
+      "fp": 9,
+      "fn": 85
+    },
+    "7b. Fusion tuned on same-source validation (rejected)": {
+      "precision": 0.8712871287128713,
+      "recall": 0.9386666666666666,
+      "f1": 0.9037227214377407,
+      "fpr": 0.13866666666666666,
+      "auc": 0.9354008888888888,
+      "fp": 104,
+      "fn": 46
+    },
+    "three_way": {
+      "legit": {
+        "Safe": 617,
+        "Suspicious": 124,
+        "Phishing": 9
+      },
+      "phishing": {
+        "Safe": 2,
+        "Suspicious": 83,
+        "Phishing": 665
+      }
+    },
+    "recall_by_style": {
+      "classic": 0.8906666666666667,
+      "ai": 0.8826666666666667
+    },
+    "rule_recall_by_style": {
+      "classic": 0.816,
+      "ai": 0.416
+    },
+    "n": 1500
+  },
+  "thresholds": {
+    "phishing": 0.61,
+    "suspicious": 0.25
+  },
+  "fusion_weights": {
+    "text": 1.35,
+    "link": 9.66,
+    "sender": 3.01
+  },
+  "avg_ms_per_email": 188.6,
+  "label_counts_B_sample": {
+    "Safe": 128,
+    "Suspicious": 40,
+    "Phishing": 132
+  },
+  "sizes": {
+    "train": 3500,
+    "val_same_source": 750,
+    "val_new_source": 800,
+    "test_A": 750,
+    "test_B": 1500
+  }
+}

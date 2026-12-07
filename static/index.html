@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phishing Email Checker</title>
+<style>
+ :root{--bg:#f6f7f9;--card:#fff;--text:#1d2430;--mute:#667085;--line:#e4e7ec;--safe:#12804a;--sus:#b45309;--bad:#c0262d}
+ @media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d222a;--text:#e8ebf0;--mute:#98a2b3;--line:#323946}}
+ *{box-sizing:border-box} body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--text)}
+ main{max-width:820px;margin:0 auto;padding:24px 16px 60px} h1{font-size:1.5rem;margin:.2em 0}
+ .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:16px}
+ textarea{width:100%;height:210px;font:13px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+ button{font:inherit;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+ button.go{background:#2457d6;color:#fff;border-color:#2457d6} .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+ .badge{display:inline-block;padding:4px 14px;border-radius:999px;color:#fff;font-weight:700;font-size:1.1rem}
+ .Safe{background:var(--safe)} .Suspicious{background:var(--sus)} .Phishing{background:var(--bad)}
+ .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0 10px} .bar i{display:block;height:100%;background:#2457d6}
+ .mute{color:var(--mute);font-size:.9rem} ul{padding-left:20px;margin:.4em 0} code{word-break:break-all;font-size:.85rem}
+ .hidden{display:none}
+</style></head><body><main>
+<h1>Phishing Detector</h1>
+<div class="mute">Paste an email (best: full text with headers) or upload an .eml file. Everything is checked on this computer. Links are never opened.</div>
+<div class="card">
+ <textarea id="email" placeholder="Paste the email here..."></textarea>
+ <div class="row">
+  <button class="go" id="go">Check email</button>
+  <input type="file" id="file" accept=".eml,.txt">
+  <button id="s1">Try a phishing sample</button><button id="s2">Try a genuine sample</button>
+ </div>
+</div>
+<div class="card">
+ <b>Check a single web address</b>
+ <div class="mute">Only the address text is examined. The page is never opened.</div>
+ <div class="row"><input id="url" type="text" placeholder="https://example.com/login" style="flex:1;min-width:240px;font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)">
+  <button class="go" id="ugo">Check address</button></div>
+ <div id="uout" class="hidden" style="margin-top:12px">
+  <span class="badge" id="ulabel"></span> <b id="uscore"></b> <span class="mute" id="uhost"></span>
+  <p id="uadvice"></p><ul id="ureasons"></ul><div class="mute" id="unotes"></div></div>
+ <div class="mute hidden" id="uerr" style="color:var(--bad)"></div>
+</div>
+<div id="out" class="card hidden">
+ <div><span class="badge" id="label"></span> <b id="score"></b></div>
+ <p id="advice"></p>
+ <div class="mute">Signals (0 = safe, 1 = phishing)</div>
+ <div id="sig"></div>
+ <b>Why?</b><ul id="reasons"></ul>
+ <div id="linksBox"><b>Links found</b><ul id="links"></ul></div>
+ <div class="mute" id="notes"></div>
+ <div class="row" id="fb"><span class="mute">Wrong result? It is actually:</span>
+  <button data-l="Safe">Safe</button><button data-l="Suspicious">Suspicious</button><button data-l="Phishing">Phishing</button>
+  <span class="mute" id="fbmsg"></span></div>
+</div>
+<div id="err" class="card hidden" style="border-color:var(--bad)"></div>
+<script>
+const $=id=>document.getElementById(id); let last=null;
+const SAMPLES={
+ s1:`From: HDFC Bank <alerts@hdfcbank-secure.xyz>
+Reply-To: help221@gmail.com
+Subject: URGENT: your HDFC Bank KYC expires today
+Authentication-Results: mx.example.com; spf=fail smtp.mailfrom=x; dkim=none; dmarc=fail
+
+Hi Rahul,
+
+We noticed a sign-in to your account from a new device. To avoid your account being blocked within 6 hours, please confirm your details here:
+http://hdfcbank-secure.xyz/verify/login?id=48211
+
+Warm regards, HDFC Bank Customer Security`,
+ s2:`From: Amazon <noreply@amazon.in>
+Subject: Your order #482113 has shipped
+Authentication-Results: mx.example.com; spf=pass smtp.mailfrom=x; dkim=pass; dmarc=pass
+
+Hi Rahul, good news! Your package shipped today and will arrive by Friday.
+Track it here: https://www.amazon.in/orders/track?ref=482113`};
+$('s1').onclick=()=>$('email').value=SAMPLES.s1; $('s2').onclick=()=>$('email').value=SAMPLES.s2;
+async function run(body,isFile){
+  $('err').classList.add('hidden'); $('go').disabled=true;
+  try{
+    const r=await fetch('/api/analyze',isFile?{method:'POST',body}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:body})});
+    const d=await r.json(); if(!r.ok) throw new Error(d.error||'Something went wrong');
+    show(d);
+  }catch(e){$('err').textContent=e.message;$('err').classList.remove('hidden')}
+  $('go').disabled=false;
+}
+$('go').onclick=()=>run($('email').value);
+$('file').onchange=e=>{const f=e.target.files[0]; if(!f)return; const fd=new FormData(); fd.append('file',f); run(fd,true)};
+async function checkUrl(){
+  $('uerr').classList.add('hidden'); $('uout').classList.add('hidden'); $('ugo').disabled=true;
+  try{
+    const r=await fetch('/api/check_url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:$('url').value})});
+    const d=await r.json(); if(!r.ok) throw new Error(d.error||'Something went wrong');
+    $('ulabel').textContent=d.label; $('ulabel').className='badge '+d.label; $('uscore').textContent='risk '+Math.round(d.score*100)+'%';
+    $('uhost').textContent=d.host; $('uadvice').textContent=d.advice; $('unotes').textContent=d.notes.join(' ');
+    $('ureasons').replaceChildren(...d.reasons.map(x=>{const li=document.createElement('li'); li.textContent=x; return li}));
+    $('uout').classList.remove('hidden');
+  }catch(e){$('uerr').textContent=e.message;$('uerr').classList.remove('hidden')}
+  $('ugo').disabled=false;
+}
+$('ugo').onclick=checkUrl; $('url').onkeydown=e=>{if(e.key==='Enter')checkUrl()};
+function show(d){
+  last=d; $('out').classList.remove('hidden');
+  $('label').textContent=d.label; $('label').className='badge '+d.label;
+  $('score').textContent='risk '+Math.round(d.score*100)+'%  ('+d.ms+' ms)'; $('advice').textContent=d.advice;
+  $('sig').replaceChildren(...Object.entries(d.signals).map(([k,v])=>{
+    const w=document.createElement('div'); const t=document.createElement('span'); t.textContent=k+': '+(v===null?'skipped (no headers)':v.toFixed(2));
+    const b=document.createElement('div'); b.className='bar'; const i=document.createElement('i'); i.style.width=((v||0)*100)+'%'; b.append(i); w.append(t,b); return w}));
+  $('reasons').replaceChildren(...d.reasons.map(r=>{const li=document.createElement('li'); li.textContent=r; return li}));
+  $('links').replaceChildren(...d.links.map(l=>{const li=document.createElement('li'); const c=document.createElement('code'); c.textContent=l.url;
+    li.append(c,' risk '+l.score.toFixed(2)+(l.flags.length?' ('+l.flags.join(', ')+')':'')); return li}));
+  $('linksBox').classList.toggle('hidden',!d.links.length); $('notes').textContent=d.notes.join(' '); $('fbmsg').textContent='';
+}
+$('fb').onclick=async e=>{ if(!e.target.dataset.l||!last)return;
+  const r=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:last.id,predicted:last.label,correct:e.target.dataset.l})});
+  $('fbmsg').textContent=r.ok?'Thanks, saved.':'Could not save.'};
+</script></main></body></html>
